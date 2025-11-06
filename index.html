@@ -1,0 +1,274 @@
+<div class="word-checklist-widget">
+  <h2>Baby Words Counter</h2>
+
+  <div class="instructions">
+    <h3>How to Use the Everyday Words Counter</h3>
+
+    <p><strong>Every child develops at their own pace.</strong></p>
+
+    <p>This tool helps families quickly gather information about the words their child already uses. You can share the results with your early intervention provider, speech-language pathologist, or pediatrician.</p>
+
+    <p><strong>When counting your child’s words:</strong></p>
+
+    <ul>
+      <li>Count any word your child <strong>says intentionally</strong>, even if the pronunciation isn’t perfect (for example, “wawa” for <em>water</em> counts).</li>
+      <li>Include <strong>signs, gestures, or consistent sounds</strong> your child uses to represent a word — baby sign language counts too!</li>
+      <li>Words can be in <strong>any language</strong> your child hears and uses at home.</li>
+      <li>Check all the words your child uses regularly, then press <strong>Count words</strong> to see the total.</li>
+    </ul>
+
+    <p><em>This tool is meant to celebrate your child’s growing communication skills and make it easier to share progress with your care team — not to compare or judge. ❤️</em></p>
+  </div>
+
+  <div id="wordChecklist"></div>
+
+  <div class="custom-word-section">
+    <h4>Add your own words</h4>
+    <p>Type additional words your child says that are not listed above. Separate them with commas or line breaks.</p>
+    <textarea id="extraWords" rows="3" placeholder="e.g., grandma, truck, 冰淇淋"></textarea>
+  </div>
+
+  <div class="button-group">
+    <button type="button" onclick="countChecklistWords()">Count words</button>
+    <button type="button" class="reset-btn" onclick="resetChecklist()">Start Over</button>
+  </div>
+
+  <div id="checklistResults" aria-live="polite"></div>
+</div>
+
+<script>
+  // Preloaded list of common words (alphabetical order)
+  const wordList = [
+    "all done",
+    "apple",
+    "banana",
+    "ball",
+    "bird",
+    "book",
+    "bottle",
+    "bus",
+    "bye",
+    "car",
+    "cat",
+    "close",
+    "dada",
+    "dog",
+    "down",
+    "eat",
+    "help",
+    "hi",
+    "juice",
+    "mama",
+    "milk",
+    "more",
+    "no",
+    "open",
+    "please",
+    "papa",
+    "thank you",
+    "up",
+    "water",
+    "yes"
+  ];
+
+  function renderWordChecklist() {
+    const container = document.getElementById("wordChecklist");
+    if (!container) return;
+
+    const listEl = document.createElement("div");
+    listEl.className = "word-list-grid";
+
+    wordList.forEach(function (word, index) {
+      const id = "word_" + index;
+      const label = document.createElement("label");
+      label.className = "word-item";
+      label.setAttribute("for", id);
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.id = id;
+      checkbox.value = word;
+
+      const span = document.createElement("span");
+      span.textContent = word;
+
+      label.appendChild(checkbox);
+      label.appendChild(span);
+      listEl.appendChild(label);
+    });
+
+    container.appendChild(listEl);
+  }
+
+  function countChecklistWords() {
+    const checkboxes = document.querySelectorAll(
+      "#wordChecklist input[type='checkbox']"
+    );
+    let count = 0;
+    checkboxes.forEach((cb) => {
+      if (cb.checked) count++;
+    });
+
+    const extraText = document.getElementById("extraWords").value.trim();
+    let extraCount = 0;
+
+    if (extraText) {
+      const extraArray = extraText
+        .split(/[\n,]+/)
+        .map((w) => w.trim())
+        .filter((w) => w.length > 0);
+      extraCount = extraArray.length;
+    }
+
+    const total = count + extraCount;
+
+    const resultsDiv = document.getElementById("checklistResults");
+    resultsDiv.innerHTML =
+      "<p><strong>Total words your child says:</strong> " +
+      total +
+      "</p><p>(" +
+      count +
+      " from checklist + " +
+      extraCount +
+      " added)</p>";
+  }
+
+  function resetChecklist() {
+    // Uncheck all boxes
+    const checkboxes = document.querySelectorAll(
+      "#wordChecklist input[type='checkbox']"
+    );
+    checkboxes.forEach((cb) => (cb.checked = false));
+
+    // Clear extra words
+    document.getElementById("extraWords").value = "";
+
+    // Clear results
+    const resultsDiv = document.getElementById("checklistResults");
+    resultsDiv.innerHTML = "";
+  }
+
+  document.addEventListener("DOMContentLoaded", renderWordChecklist);
+</script>
+
+<style>
+  .word-checklist-widget {
+    max-width: 520px;
+    margin: 1.5rem auto;
+    padding: 1rem 1.25rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+      sans-serif;
+    background: #ffffff;
+  }
+
+  .word-checklist-widget h2 {
+    margin-top: 0;
+    font-size: 1.35rem;
+  }
+
+  .instructions h3 {
+    margin-top: 0.5rem;
+    font-size: 1.1rem;
+    color: #333;
+  }
+
+  .instructions p {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 0.75rem;
+  }
+
+  .instructions ul {
+    margin: 0.75rem 0 0.75rem 1.25rem;
+    padding: 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .instructions li {
+    margin-bottom: 0.5rem;
+  }
+
+  .custom-word-section {
+    margin-top: 1rem;
+  }
+
+  .custom-word-section h4 {
+    margin-bottom: 0.25rem;
+    font-size: 1rem;
+  }
+
+  .custom-word-section textarea {
+    width: 100%;
+    padding: 0.5rem;
+    font-size: 0.95rem;
+    border: 1px solid #ccc;
+    border-radius: 0.5rem;
+    resize: vertical;
+  }
+
+  .word-list-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 0.4rem 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .word-item {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  .word-item input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+  }
+
+  .button-group {
+    margin-top: 1rem;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .word-checklist-widget button {
+    padding: 0.5rem 1.2rem;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+
+  .word-checklist-widget button:focus {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+
+  button:not(.reset-btn) {
+    background-color: #0073aa;
+    color: #fff;
+  }
+
+  button:not(.reset-btn):hover {
+    background-color: #005f87;
+  }
+
+  .reset-btn {
+    background-color: #e0e0e0;
+    color: #333;
+  }
+
+  .reset-btn:hover {
+    background-color: #ccc;
+  }
+
+  #checklistResults {
+    margin-top: 1rem;
+    font-size: 1rem;
+  }
+</style>
